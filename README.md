@@ -120,6 +120,8 @@ O projeto se baseia em:
 
 ## Estrutura do Projeto (proposta)
 
+
+```
 FunIn-RAG/
 │
 ├── data/
@@ -146,6 +148,7 @@ FunIn-RAG/
 ├── api/
 │
 └── README.md
+```
 
 ---
 
