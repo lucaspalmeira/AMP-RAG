@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "funin-rag"
+version = "0.1.0"
+description = "Retrieval-Augmented Generation aplicado a inulinases GH32 revisadas."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "FunIn-RAG contributors" }]
+dependencies = [
+    "requests>=2.31",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+]
+
+[project.optional-dependencies]
+mongo = ["pymongo>=4.6"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+funin-rag = "funin_rag.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["funin_rag*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"

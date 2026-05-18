@@ -1,180 +1,177 @@
-# FunIn-RAG  
-**Retrieval-Augmented Generation aplicado a inulinases (família GH32)**
+# FunIn-RAG
 
-## Visão Geral
+**Retrieval-Augmented Generation aplicado a inulinases da família GH32**
 
-O **FunIn-RAG** é um projeto de estudo que tem como objetivo explorar o uso de **Retrieval-Augmented Generation (RAG)** aplicado à análise de enzimas da família **GH32 (inulinases)**, incluindo tanto enzimas **fúngicas quanto bacterianas**.
+O FunIn-RAG é um ambiente experimental para construir uma base de conhecimento
+RAG sobre enzimas GH32, com foco em inulinases fúngicas e bacterianas.
 
-A proposta é integrar **engenharia de dados**, **machine learning** e **modelos de linguagem (LLMs e pLMs)** para construir um sistema capaz de:
+O projeto integra o fluxo do pipeline GH32 original
+([lucaspalmeira/gh32](https://github.com/lucaspalmeira/gh32)) em uma
+arquitetura modular:
 
-- Recuperar informações relevantes sobre sequências e propriedades de inulinases
-- Gerar respostas contextualizadas com base em dados biológicos reais
-- Apoiar análises funcionais e estruturais de enzimas
+1. Extrai proteínas GH32 do InterPro.
+2. Restringe a coleta a sequências revisadas (`reviewed` / Swiss-Prot).
+3. Enriquece os registros com metadados do UniProt.
+4. Calcula descritores físico-químicos simples.
+5. Gera uma base de conhecimento local.
+6. Cria um índice vetorial local.
+7. Expõe busca e perguntas via CLI ou API.
 
-Este projeto não é um produto final, mas sim um **ambiente experimental para aprendizado e prototipagem**.
+Por padrão, a entrada InterPro é `IPR001362` e os táxons usados são:
 
----
+- `2`: Bacteria
+- `4751`: Fungi
 
-## Objetivos
+Esses valores podem ser alterados por variável de ambiente, JSON de configuração
+ou flags da CLI.
 
-- Construir um pipeline completo de **RAG para bioinformática**
-- Integrar dados de sequências, anotações e propriedades enzimáticas
-- Explorar o uso de:
-  - LLMs para geração de respostas
-  - pLMs (Protein Language Models) para embeddings biológicos
-- Criar uma base reutilizável para projetos futuros em:
-  - Engenharia de proteínas
-  - Biocatálise
-  - Bioinformática aplicada com IA
+## Estrutura
 
----
-
-## Conceito: RAG aplicado a proteínas
-
-O projeto utiliza a arquitetura de **Retrieval-Augmented Generation**, onde:
-
-1. Dados biológicos são processados e armazenados (ETL)
-2. Informações relevantes são recuperadas via busca vetorial
-3. Um modelo de linguagem gera respostas baseadas no contexto recuperado
-
-Fluxo simplificado:
-
-```
-[Data Sources] → [ETL Pipeline] → [Database / Vector Store]
-                                      ↓
-                                 [Retriever]
-                                      ↓
-                                    [LLM]
-                                      ↓
-                                  [Resposta]
-```
-
----
-
-## Fonte de Dados
-
-O projeto se baseia em:
-
-- Pipeline existente:  
-  https://github.com/lucaspalmeira/gh32  
-- Bancos públicos (potenciais):
-  - UniProt
-  - Interpro
-  - BRENDA
-  - CAZy
-
----
-
-## Tecnologias Utilizadas (ou planejadas)
-
-### Engenharia de Dados
-- Python
-- Pandas / Polars
-- Apache Airflow (planejado)
-- ETL customizado para dados biológicos
-
-### Armazenamento
-- MongoDB *(principal candidato)*
-- PostgreSQL *(alternativa relacional)*
-- Armazenamento híbrido (metadados + embeddings)
-
-### Busca Vetorial
-- FAISS
-- ChromaDB
-- Weaviate *(opcional)*
-
-### Machine Learning
-- Scikit-learn
-- PyTorch
-- Feature engineering baseado em:
-  - Sequência
-  - Estrutura
-  - Dinâmica molecular (futuro)
-
-### Protein Language Models (pLMs)
-- ESM-2 / ESM-3
-- ProtBERT
-- Outros embeddings de sequência
-
-### LLMs (RAG)
-- Open-source LLMs (ex: LLaMA, Mistral)
-- APIs externas (opcional)
-- Frameworks:
-  - LangChain
-  - LlamaIndex
-
----
-
-## Funcionalidades Planejadas
-
-- [ ] Integração de dados GH32 (fungos + bactérias)
-- [ ] Geração de embeddings de proteínas
-- [ ] Indexação vetorial
-- [ ] Pipeline RAG funcional
-- [ ] Query em linguagem natural, ex:
-  - "Quais inulinases são estáveis em pH ácido?"
-  - "Existe relação entre estrutura e temperatura ótima?"
-- [ ] Sistema de avaliação de respostas (RAG evaluation)
-
----
-
-## Estrutura do Projeto (proposta)
-
-
-```
+```text
 FunIn-RAG/
-│
+├── configs/
 ├── data/
 │   ├── raw/
 │   ├── processed/
-│
-├── etl/
-│   ├── extract/
-│   ├── transform/
-│   ├── load/
-│
-├── embeddings/
-│
-├── vector_store/
-│
-├── rag/
-│   ├── retriever/
-│   ├── generator/
-│
+│   └── vector_store/
+├── docs/
+├── funin_rag/
+│   ├── api/
+│   ├── embeddings/
+│   ├── etl/
+│   ├── rag/
+│   └── vector_store/
 ├── models/
-│
 ├── notebooks/
-│
-├── api/
-│
-└── README.md
+├── scripts/
+└── tests/
 ```
 
----
+## Instalação
 
-## Possíveis Expansões
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,mongo]"
+```
 
-- Integração com dados de **dinâmica molecular (MD)**
-- Predição de:
-  - Km, Kcat, eficiência catalítica
-  - Temperatura e pH ótimos
-- Uso de RAG para:
-  - Design de enzimas
-  - Engenharia de proteínas guiada por IA
-- Fine-tuning de LLMs com dados específicos de GH32
+MongoDB é opcional. A base principal do projeto é gravada em arquivos locais
+sob `data/`.
 
----
+## Pipeline
 
-Este projeto é voltado para:
+Executar extração, transformação, geração da base de conhecimento e indexação:
 
-- Estudo
-- Experimentação
-- Prototipagem
+```bash
+funin-rag run-pipeline
+```
 
-Não deve ser considerado um sistema validado para uso científico ou industrial sem validação rigorosa.
+Execução curta para teste:
 
----
+```bash
+funin-rag run-pipeline --limit 10
+```
+
+Alterar escopo taxonômico:
+
+```bash
+funin-rag run-pipeline --taxonomy-id 2 --taxonomy-id 4751
+```
+
+Usar configuração JSON:
+
+```bash
+funin-rag --config configs/pipeline.example.json run-pipeline
+```
+
+Artefatos gerados:
+
+- `data/raw/interpro_gh32_reviewed.jsonl`
+- `data/raw/uniprot_gh32_reviewed.jsonl`
+- `data/processed/gh32_records.jsonl`
+- `data/processed/knowledge_base.jsonl`
+- `data/processed/gh32_reviewed.fasta`
+- `data/processed/summary.json`
+- `data/vector_store/gh32_index.json`
+
+## Consultas RAG
+
+Busca vetorial:
+
+```bash
+funin-rag search "inulinases com pH ácido" --top-k 5
+```
+
+Pergunta com resposta extrativa:
+
+```bash
+funin-rag ask "Quais inulinases revisadas apresentam anotação de pH ácido?"
+```
+
+O gerador atual é extrativo: ele responde apenas com trechos recuperados da base
+local. Isso mantém o comportamento auditável enquanto o projeto evolui para
+LLMs ou pLMs externos.
+
+## API
+
+Subir o servidor:
+
+```bash
+funin-rag serve --host 127.0.0.1 --port 8000
+```
+
+Endpoints:
+
+- `GET /health`
+- `POST /search`
+- `POST /ask`
+
+Exemplo:
+
+```bash
+curl -X POST http://127.0.0.1:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Quais enzimas GH32 têm relação com BRENDA?", "top_k": 3}'
+```
+
+## Docker
+
+```bash
+docker compose up --build
+```
+
+O Compose inclui API e MongoDB. Para carregar os registros processados no Mongo:
+
+```bash
+funin-rag load-mongo
+```
+
+## Integração com o pipeline GH32
+
+A integração está documentada em `docs/gh32_integration.md`.
+
+Principais mudanças em relação ao pipeline original:
+
+- InterPro usa `protein/reviewed` para coletar apenas proteínas revisadas.
+- UniProt aplica novamente `reviewed:true` antes de aceitar o registro.
+- O pipeline não depende de Docker nem MongoDB para produzir a base RAG.
+- A etapa CLEAN/EC foi desacoplada; EC revisado do UniProt é preservado e
+  preditores podem ser adicionados depois como enriquecimento opcional.
+
+## Testes
+
+```bash
+pytest
+```
+
+## Fontes técnicas
+
+- InterPro API: https://www.ebi.ac.uk/interpro/api/
+- Documentação de download/API InterPro:
+  https://interpro-documentation.readthedocs.io/en/latest/download.html
+- Campos da API UniProt:
+  https://rest.uniprot.org/configure/uniprotkb/result-fields
 
 ## Licença
 
-Este projeto está licenciado sob a **MIT License**.
+MIT.

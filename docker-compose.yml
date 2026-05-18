@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    command: funin-rag serve --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      FUNIN_RAG_DATA_DIR: /app/data
+      FUNIN_RAG_TAXONOMY_IDS: 2,4751
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:

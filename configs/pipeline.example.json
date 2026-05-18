@@ -1,0 +1,9 @@
+{
+  "interpro_entry": "IPR001362",
+  "taxonomy_ids": ["2", "4751"],
+  "data_dir": "data",
+  "interpro_page_size": 200,
+  "uniprot_batch_size": 50,
+  "embedding_dim": 768,
+  "kmer_size": 3
+}
